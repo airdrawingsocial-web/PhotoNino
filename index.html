@@ -196,5 +196,9 @@ fetch('https://api.github.com/repos/airdrawingsocial-web/PhotoNino/contents/foto
 <script>
 document.addEventListener('click',function(e){let a=e.target.closest('a');if(a&&/foto\/[^/]+\//.test(a.getAttribute('href')||'')){e.preventDefault();document.getElementById('frameScheda').src=a.href;document.getElementById('vistaScheda').style.display='flex'}},true);
 </script>
+<script>
+// videoPoster: schede solo video mostrano il primo fotogramma
+new MutationObserver(function(){document.querySelectorAll('a[href*="foto/"]').forEach(function(a){if(!a.querySelector('img,video')){var slug=(a.getAttribute('href').match(/foto\/([^/]+)/)||[])[1];if(slug){fetch('foto/'+slug+'/').then(function(r){return r.text()}).then(function(t){var m=t.match(/<source src="([^"]+\.mp4)"/);if(m){var v=document.createElement('video');v.src='foto/'+slug+'/'+m[1]+'#t=0.1';v.muted=true;v.playsInline=true;v.preload='metadata';v.style.cssText='width:100%;display:block;border-radius:15px';a.prepend(v)}})}})})}).observe(document.body,{childList:true,subtree:true});
+</script>
 </body>
 </html>
