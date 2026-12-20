@@ -110,7 +110,7 @@ async function leggiScheda(slug){
       scheda.sotto = sotto.textContent.trim();
     const img = doc.querySelector('img.foto-preview') || doc.querySelector('img');
     if(img && img.getAttribute('src')) scheda.foto = new URL(img.getAttribute('src'), base).href;
-    const vid = doc.querySelector('video source, video');
+    const vid = doc.querySelector('video source') || doc.querySelector('video[src]');
     if(vid && vid.getAttribute('src')) scheda.video = new URL(vid.getAttribute('src'), base).href;
     const testi = [...doc.querySelectorAll('button')].map(b=>b.textContent).join(' ');
     scheda.racconto = /racconto/i.test(testi);
