@@ -192,5 +192,9 @@ fetch('https://api.github.com/repos/airdrawingsocial-web/PhotoNino/contents/foto
     stato.textContent = 'Le schede non si sono caricate: controlla la connessione e ricarica la pagina.';
   });
 </script>
+<div id="vistaScheda" style="display:none;position:fixed;inset:0;background:#f7ead2;z-index:50;flex-direction:column"><div style="padding:10px"><button onclick="document.getElementById('vistaScheda').style.display='none';document.getElementById('frameScheda').src='about:blank'" style="padding:10px 22px;border-radius:999px;border:1px solid #b98a4a;background:rgba(255,250,238,.9);font-size:16px;color:#5a3a1a">← Home</button></div><iframe id="frameScheda" style="flex:1;border:0;width:100%"></iframe></div>
+<script>
+document.addEventListener('click',function(e){let a=e.target.closest('a');if(a&&/foto\/[^/]+\//.test(a.getAttribute('href')||'')){e.preventDefault();document.getElementById('frameScheda').src=a.href;document.getElementById('vistaScheda').style.display='flex'}},true);
+</script>
 </body>
 </html>
