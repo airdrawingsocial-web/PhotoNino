@@ -1,1 +1,196 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dietro lo Scatto — Nino Durante</title><style>body{font-family:Arial,sans-serif;background:linear-gradient(145deg,#f2efe9,#deb887,#784828);margin:0;min-height:100vh;color:#3a2415;text-align:center;padding:20px;height:100vh;box-sizing:border-box;overflow:hidden}.card{max-width:520px;margin:auto;height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);border-radius:26px;padding:32px;border:1px solid rgba(255,255,255,.8)}a{display:block;margin:14px 0;padding:18px;border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.65),rgba(242,178,76,.55));color:#241812;font-weight:900;text-decoration:none;text-transform:capitalize}#elenco{overflow-y:auto;flex:1;padding-right:4px}</style></head><body><div class="card"><div style="font-size:44px">📷</div><h1 style="white-space:nowrap;font-size:30px;margin:6px 0">Dietro lo Scatto</h1><p>Tocca una foto, ascolta la sua storia.<br>Foto e Clip di Nino Durante</p><div id="elenco">Caricamento schede…</div></div><script>fetch('https://api.github.com/repos/airdrawingsocial-web/PhotoNino/contents/foto').then(r=>r.json()).then(items=>{elenco.innerHTML=items.filter(x=>x.type==='dir').map(x=>'<a href="foto/'+x.name+'/" onclick="parent.postMessage({tipo:\'dietro-scheda\',slug:\''+x.name+'\'},\'*\')">'+x.name.replace(/-/g,' ')+'</a>').join('')||'Nessuna scheda'}).catch(()=>{elenco.innerHTML='<a href="foto/la-dolce-malinconia-del-tempo/">La dolce malinconia del tempo</a><a href="foto/maya-sul-ponte/">Maya sul Ponte</a>'})</script></body></html>
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dietro lo Scatto — Nino Durante</title>
+<meta name="description" content="Le foto di Nino Durante, con la loro storia: video, racconto e musica a un tocco dal telefono.">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(160deg,#f7f1e5 0%,#f2efe9 45%,#e8d3ac 100%);color:#241812;min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:22px 16px 34px}
+  header{text-align:center;padding:10px 6px 4px}
+  .camera{font-size:46px;line-height:1}
+  h1{font-size:34px;margin:8px 0 4px;letter-spacing:.2px}
+  .claim{font-size:17px;margin:0;color:#5b3a1e}
+  .sign{font-size:14px;margin:6px 0 0;color:#7a5527;font-weight:700}
+  .tools{position:sticky;top:0;z-index:5;padding:14px 0 10px;background:linear-gradient(180deg,rgba(247,241,229,.97),rgba(247,241,229,.88));backdrop-filter:blur(10px)}
+  .searchrow{display:flex;gap:10px;align-items:center}
+  .search{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95);border-radius:999px;padding:11px 16px;box-shadow:0 8px 22px rgba(90,55,20,.16),inset 0 1px 0 #fff}
+  .search input{flex:1;border:0;outline:0;background:transparent;font-size:16px;color:#241812;min-width:0}
+  .view{display:flex;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:3px;box-shadow:0 8px 22px rgba(90,55,20,.14)}
+  .view button{border:0;background:transparent;padding:8px 12px;border-radius:999px;font-weight:800;font-size:13px;color:#5b3a1e;cursor:pointer}
+  .view button.on{background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(242,178,76,.75));color:#241812;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(90,55,20,.22)}
+  .count{text-align:center;color:#7a5527;font-size:13px;font-weight:700;margin:10px 0 2px}
+  #elenco{display:grid;grid-template-columns:1fr;gap:20px;margin-top:14px}
+  #elenco.griglia{grid-template-columns:1fr 1fr;gap:14px}
+  @media(min-width:720px){#elenco{grid-template-columns:1fr 1fr}#elenco.griglia{grid-template-columns:1fr 1fr 1fr}}
+  .scheda{display:block;text-decoration:none;color:inherit;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,250,243,.8));border:1px solid rgba(255,255,255,.9);border-radius:26px;overflow:hidden;box-shadow:0 18px 42px rgba(90,55,20,.20),inset 0 1px 0 #fff;transition:transform .18s,box-shadow .18s}
+  .scheda:active{transform:scale(.985)}
+  @media(hover:hover){.scheda:hover{transform:translateY(-3px);box-shadow:0 24px 52px rgba(90,55,20,.26),inset 0 1px 0 #fff}}
+  .cover{position:relative;background:#e9dfcd;aspect-ratio:4/3;overflow:hidden}
+  .cover img,.cover video{width:100%;height:100%;object-fit:contain;display:block}
+  .cover .vuota{height:100%;display:flex;align-items:center;justify-content:center;font-size:54px;background:linear-gradient(145deg,#f2e4c8,#deb887)}
+  .badges{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+  .badge{background:rgba(36,24,18,.72);color:#fff;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800;backdrop-filter:blur(6px)}
+  .testi{padding:15px 17px 17px;text-align:left}
+  .titolo{font-size:21px;font-weight:900;line-height:1.2;margin:0}
+  #elenco.griglia .titolo{font-size:16px}
+  .sotto{font-size:13px;color:#7a5527;margin:5px 0 0;line-height:1.35}
+  #elenco.griglia .sotto{display:none}
+  .apri{font-size:13px;font-weight:800;color:#a96a12;margin:10px 0 0}
+  #elenco.griglia .apri{display:none}
+  .stato{text-align:center;padding:38px 16px;color:#5b3a1e;font-size:16px}
+  .skeleton{height:300px;border-radius:26px;background:linear-gradient(110deg,rgba(255,255,255,.55) 30%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.55) 70%);background-size:200% 100%;animation:luce 1.3s infinite}
+  @keyframes luce{to{background-position:-200% 0}}
+  footer{text-align:center;margin-top:30px;color:#5b3a1e}
+  footer .firma{font-weight:900}
+  footer p{font-size:13px;margin:6px 0}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="camera">📷</div>
+    <h1>Dietro lo Scatto</h1>
+    <p class="claim">Tocca una foto, ascolta la sua storia.</p>
+    <p class="sign">Foto e Clip di Nino Durante</p>
+  </header>
+
+  <div class="tools">
+    <div class="searchrow">
+      <label class="search">🔎<input id="cerca" type="search" placeholder="Cerca una foto…" autocomplete="off"></label>
+      <div class="view" role="group" aria-label="Come vedere le foto">
+        <button id="btnGrandi" class="on" type="button">Grandi</button>
+        <button id="btnGriglia" type="button">Griglia</button>
+      </div>
+    </div>
+    <div class="count" id="conteggio">Caricamento schede…</div>
+  </div>
+
+  <main id="elenco" aria-live="polite">
+    <div class="skeleton"></div><div class="skeleton"></div>
+  </main>
+  <div class="stato" id="stato" hidden></div>
+
+  <footer>
+    <div class="firma">Foto e Clip di Nino Durante</div>
+    <p>Ogni foto stampata ha il suo tag: avvicina il telefono e la storia si apre.</p>
+  </footer>
+</div>
+
+<script>
+const elenco = document.getElementById('elenco');
+const stato = document.getElementById('stato');
+const conteggio = document.getElementById('conteggio');
+const cerca = document.getElementById('cerca');
+let schede = [];
+
+function titoloDaSlug(slug){
+  const t = slug.replace(/-/g,' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function normalizza(s){
+  return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+async function leggiScheda(slug){
+  const base = new URL('foto/' + slug + '/', location.href);
+  const scheda = {slug, titolo: titoloDaSlug(slug), sotto:'', foto:'', video:'', racconto:false, musica:false};
+  try{
+    const r = await fetch(new URL('index.html', base), {cache:'no-cache'});
+    if(!r.ok) return scheda;
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    const h1 = doc.querySelector('h1');
+    if(h1 && h1.textContent.trim()) scheda.titolo = h1.textContent.trim();
+    const sotto = h1 && h1.nextElementSibling;
+    if(sotto && sotto.textContent.trim() && !/attimo prima/i.test(sotto.textContent))
+      scheda.sotto = sotto.textContent.trim();
+    const img = doc.querySelector('img.foto-preview') || doc.querySelector('img');
+    if(img && img.getAttribute('src')) scheda.foto = new URL(img.getAttribute('src'), base).href;
+    const vid = doc.querySelector('video source, video');
+    if(vid && vid.getAttribute('src')) scheda.video = new URL(vid.getAttribute('src'), base).href;
+    const testi = [...doc.querySelectorAll('button')].map(b=>b.textContent).join(' ');
+    scheda.racconto = /racconto/i.test(testi);
+    scheda.musica = /atmosfera|musica/i.test(testi);
+  }catch(e){ /* la scheda resta con titolo e segnaposto */ }
+  return scheda;
+}
+
+function disegna(){
+  const q = normalizza(cerca.value.trim());
+  const visibili = schede.filter(s => !q || normalizza(s.titolo + ' ' + s.sotto).includes(q));
+  elenco.innerHTML = '';
+  stato.hidden = visibili.length > 0;
+  if(!visibili.length) stato.textContent = 'Nessuna foto con questo nome.';
+  conteggio.textContent = q
+    ? visibili.length + (visibili.length === 1 ? ' foto trovata' : ' foto trovate')
+    : schede.length + (schede.length === 1 ? ' storia da toccare' : ' storie da toccare');
+
+  for(const s of visibili){
+    const a = document.createElement('a');
+    a.className = 'scheda';
+    a.href = 'foto/' + s.slug + '/';
+    a.addEventListener('click', () => {
+      try{ parent.postMessage({tipo:'dietro-scheda', slug:s.slug}, '*'); }catch(e){}
+    });
+
+    const cover = document.createElement('div'); cover.className = 'cover';
+    if(s.foto){
+      const img = document.createElement('img');
+      img.src = s.foto; img.alt = s.titolo; img.loading = 'lazy';
+      cover.appendChild(img);
+    }else if(s.video){
+      const v = document.createElement('video');
+      v.src = s.video + '#t=0.1'; v.muted = true; v.playsInline = true; v.preload = 'metadata';
+      cover.appendChild(v);
+    }else{
+      const vuota = document.createElement('div'); vuota.className = 'vuota'; vuota.textContent = '📷';
+      cover.appendChild(vuota);
+    }
+    const badges = document.createElement('div'); badges.className = 'badges';
+    if(s.video) badges.innerHTML += '<span class="badge">🎬 Video</span>';
+    if(s.racconto) badges.innerHTML += '<span class="badge">🎧 Racconto</span>';
+    if(s.musica) badges.innerHTML += '<span class="badge">🎵 Musica</span>';
+    if(badges.children.length) cover.appendChild(badges);
+    a.appendChild(cover);
+
+    const testi = document.createElement('div'); testi.className = 'testi';
+    const t = document.createElement('p'); t.className = 'titolo'; t.textContent = s.titolo; testi.appendChild(t);
+    if(s.sotto){ const su = document.createElement('p'); su.className = 'sotto'; su.textContent = s.sotto; testi.appendChild(su); }
+    const apri = document.createElement('p'); apri.className = 'apri'; apri.textContent = 'Tocca per aprire la storia →'; testi.appendChild(apri);
+    a.appendChild(testi);
+    elenco.appendChild(a);
+  }
+}
+
+function vista(griglia){
+  elenco.classList.toggle('griglia', griglia);
+  document.getElementById('btnGrandi').classList.toggle('on', !griglia);
+  document.getElementById('btnGriglia').classList.toggle('on', griglia);
+  try{ localStorage.setItem('dietro-home-vista', griglia ? 'griglia' : 'grandi'); }catch(e){}
+}
+document.getElementById('btnGrandi').onclick = () => vista(false);
+document.getElementById('btnGriglia').onclick = () => vista(true);
+try{ if(localStorage.getItem('dietro-home-vista') === 'griglia') vista(true); }catch(e){}
+cerca.addEventListener('input', disegna);
+
+fetch('https://api.github.com/repos/airdrawingsocial-web/PhotoNino/contents/foto')
+  .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(async items => {
+    const slugs = items.filter(x => x.type === 'dir').map(x => x.name);
+    schede = await Promise.all(slugs.map(leggiScheda));
+    schede.sort((a,b) => a.titolo.localeCompare(b.titolo, 'it'));
+    disegna();
+  })
+  .catch(() => {
+    elenco.innerHTML = '';
+    conteggio.textContent = '';
+    stato.hidden = false;
+    stato.textContent = 'Le schede non si sono caricate: controlla la connessione e ricarica la pagina.';
+  });
+</script>
+</body>
+</html>
