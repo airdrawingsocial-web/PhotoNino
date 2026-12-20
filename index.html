@@ -144,7 +144,7 @@ function disegna(){
       cover.appendChild(img);
     }else if(s.video){
       const v = document.createElement('video');
-      v.src = s.video + '#t=0.1'; v.muted = true; v.playsInline = true; v.preload = 'metadata';
+      v.src = s.video; v.muted = true; v.playsInline = true; v.preload = 'auto'; v.addEventListener('loadedmetadata',function(){try{v.currentTime=0.1}catch(e){}});
       cover.appendChild(v);
     }else{
       const vuota = document.createElement('div'); vuota.className = 'vuota'; vuota.textContent = '📷';
