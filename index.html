@@ -19,8 +19,8 @@
   .searchrow{display:flex;gap:10px;align-items:center}
   .search{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95);border-radius:999px;padding:11px 16px;box-shadow:0 8px 22px rgba(90,55,20,.16),inset 0 1px 0 #fff}
   .search input{flex:1;border:0;outline:0;background:transparent;font-size:16px;color:#241812;min-width:0}
-  .view{display:flex;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:3px;box-shadow:0 8px 22px rgba(90,55,20,.14)}
-  .view button{border:0;background:transparent;padding:8px 12px;border-radius:999px;font-weight:800;font-size:13px;color:#5b3a1e;cursor:pointer}
+  .view{display:flex;width:fit-content;margin:10px auto 0;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:3px;box-shadow:0 8px 22px rgba(90,55,20,.14)}
+  .view button{border:0;background:transparent;padding:8px 16px;min-width:52px;border-radius:999px;font-weight:800;font-size:13px;color:#5b3a1e;cursor:pointer}
   .view button.on{background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(242,178,76,.75));color:#241812;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(90,55,20,.22)}
   .count{text-align:center;color:#7a5527;font-size:13px;font-weight:700;margin:10px 0 2px}
   #elenco{display:grid;grid-template-columns:1fr;gap:20px;margin-top:14px}
@@ -54,19 +54,19 @@ img,video{max-width:100%;height:auto}.cover img,.cover video{width:100%;object-f
 <div class="wrap">
   <div class="oggettiFoto">📷 🎞️ 🔍 📸 🎬</div>
   <header>
-    <div class="camera">📷</div>
+    <div class="camera">🖼️</div>
     <h1>Dietro lo Scatto</h1>
     <p class="claim">Tocca una foto, ascolta la sua storia.</p>
     <p class="sign">Foto e Clip di Nino Durante</p>
+    <div class="view" role="group" aria-label="Come vedere le foto">
+        <button id="btnGrandi" class="on" type="button">🖼️</button>
+        <button id="btnGriglia" type="button">▦</button>
+      </div>
   </header>
 
   <div class="tools">
     <div class="searchrow">
       <label class="search">🔎<input id="cerca" type="search" placeholder="Cerca…" autocomplete="off"></label>
-      <div class="view" role="group" aria-label="Come vedere le foto">
-        <button id="btnGrandi" class="on" type="button">📷</button>
-        <button id="btnGriglia" type="button">▦</button>
-      </div>
     </div>
     <div class="count" id="conteggio">Caricamento schede…</div>
   </div>
@@ -178,25 +178,35 @@ document.getElementById('btnGriglia').onclick = () => vista(true);
 try{ if(localStorage.getItem('dietro-home-vista') === 'griglia') vista(true); }catch(e){}
 cerca.addEventListener('input', disegna);
 
-fetch('https://api.github.com/repos/airdrawingsocial-web/PhotoNino/contents/foto')
-  .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
-  .then(async items => {
-    const slugs = items.filter(x => x.type === 'dir').map(x => x.name);
-    schede = await Promise.all(slugs.map(leggiScheda));
-    schede.sort((a,b) => a.titolo.localeCompare(b.titolo, 'it'));
-    disegna();
-  })
-  .catch(() => {
-    elenco.innerHTML = '';
-    conteggio.textContent = '';
-    stato.hidden = false;
-    stato.textContent = 'Le schede non si sono caricate: controlla la connessione e ricarica la pagina.';
-  });
+async function caricaSchede(slugs){
+  schede = await Promise.all(slugs.map(leggiScheda));
+  schede.sort((a,b) => a.titolo.localeCompare(b.titolo, 'it'));
+  disegna();
+}
+let tentativi = 0;
+function caricaElenco(){
+  fetch('https://api.github.com/repos/airdrawingsocial-web/PhotoNino/contents/foto')
+    .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(async items => {
+      const slugs = items.filter(x => x.type === 'dir').map(x => x.name);
+      try{ localStorage.setItem('dietro-home-schede', JSON.stringify(slugs)); }catch(e){}
+      await caricaSchede(slugs);
+    })
+    .catch(async () => {
+      // GitHub limita le richieste: usa l'ultimo elenco visto, senza ricaricare a raffica
+      let salvate = [];
+      try{ salvate = JSON.parse(localStorage.getItem('dietro-home-schede') || '[]'); }catch(e){}
+      if(salvate.length && !schede.length) await caricaSchede(salvate);
+      if(!schede.length){
+        elenco.innerHTML = '';
+        conteggio.textContent = '';
+        stato.hidden = false;
+        stato.textContent = 'Le schede stanno arrivando: aspetta un minuto, ci riprovo da sola.';
+      }
+      if(tentativi < 3){ tentativi++; setTimeout(caricaElenco, 60000); }
+    });
+}
+caricaElenco();
 </script>
-<script>
-// videoPoster: schede solo video mostrano il primo fotogramma
-new MutationObserver(function(){document.querySelectorAll('a[href*="foto/"]').forEach(function(a){if(!a.querySelector('img,video')){var slug=(a.getAttribute('href').match(/foto\/([^/]+)/)||[])[1];if(slug){fetch('foto/'+slug+'/').then(function(r){return r.text()}).then(function(t){var m=t.match(/<source src="([^"]+\.mp4)"/);if(m){var v=document.createElement('video');v.src='foto/'+slug+'/'+m[1]+'#t=0.1';v.muted=true;v.playsInline=true;v.preload='metadata';v.style.cssText='width:100%;display:block;border-radius:15px';a.prepend(v)}})}})})}).observe(document.body,{childList:true,subtree:true});
-</script>
-<script>/*homeCache*/setTimeout(function(){if(!document.querySelector(".scheda"))location.reload()},20000);</script>
 </body>
 </html>
